@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "keyframe-coach",
+  "displayName": "Keyframe Coach",
+  "description": "Plan, animate, audit and export Blender game animations for Unity, Unreal, Godot and Roblox.",
+  "version": "0.2.0",
+  "author": {
+    "name": "Guilherme Mateus"
+  },
+  "repository": "https://github.com/Guilherme-M-Mateus/keyframe-coach",
+  "license": "MIT"
+}

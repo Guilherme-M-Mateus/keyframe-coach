@@ -1,8 +1,8 @@
 # Keyframe Coach
 
-**A Claude Code skill that animates in Blender like a game animator would.**
+**A Blender game animation skill for Antigravity CLI, Claude Code, Codex and ChatGPT.**
 
-Keyframe Coach teaches Claude the 12 principles of animation, adapted for games, and gives it a workflow to drive Blender, live through the official MCP for Blender connector or headless in the background: plan the timing, block the key poses, polish, audit, look at the result, and export to your engine. It handles bipeds, quadrupeds, insects and spiders.
+Keyframe Coach applies the 12 principles of animation to games. It plans timing, blocks key poses, polishes motion, audits the animation, checks rendered views and exports to your engine. It handles bipeds, quadrupeds, insects and spiders.
 
 ![Human reference vs Claude without the skill vs Claude with Keyframe Coach](assets/compare-test1.gif)
 
@@ -61,18 +61,52 @@ Two tests on Claude Opus 5.5 with v0.1.0 of the skill, each run once with and on
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code)
-- [Blender](https://www.blender.org/) 4.2 or newer (tested on 5.2)
-- To work headless, nothing else: Claude runs the `blender` command in the background, so it must be on your `PATH`.
-- To watch it work in a live Blender (optional), the official **MCP for Blender** add-on and connector:
-  ```bash
-  uvx mcp-for-blender install-addon
-  ```
-  Then in Blender: Preferences → Add-ons → enable **Interface: MCP for Blender** → **Start MCP Server**, and add the `blender` MCP server to Claude Code. If the connector isn't running, the skill works headless instead.
+- Use [Antigravity CLI](https://antigravity.google/docs/skills/) (`agy`), Codex, ChatGPT with [Skills enabled](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), or [Claude Code](https://claude.com/claude-code).
+- Running animations and audits requires [Blender](https://www.blender.org/) 4.2 or newer (tested on 5.2). For headless work, put `blender` on your `PATH` or give the assistant the executable path.
+- For live editing, follow the optional [MCP for Blender setup](#live-blender-optional).
 
 ## Install
 
-It's a Claude Code plugin, so one command:
+### Antigravity CLI (agy)
+
+From the root of a checkout containing `.antigravity-plugin/plugin.json`, run the following commands. The [native plugin manifest](https://antigravity.google/docs/build-plugins/) loads the same skill, references and audit script as the other clients.
+
+```bash
+agy plugin validate . --strict
+agy plugin install .
+agy plugin list --json
+```
+
+Check that `keyframe-coach` is enabled and listed under `skills`. Start `agy` in your Blender project, or run `/skills reload` in an existing session. Try this prompt.
+
+```text
+/keyframe-coach Plan a stylized in-place walk loop for my Blender rig for Godot.
+```
+
+### Codex
+
+From the root of this checkout, run these commands with the Codex CLI and start a new session. Codex reads the existing [Claude-compatible marketplace](https://developers.openai.com/codex/plugins/build).
+
+```bash
+codex plugin marketplace add .
+codex plugin add keyframe-coach@keyframe-coach
+```
+
+Try `$keyframe-coach:keyframe-coach Make an in-place, stylized walk loop for my Blender rig for Godot.`
+
+### ChatGPT
+
+From the root of a checkout containing this port, package the committed skill with its references and audit script.
+
+```bash
+git archive --format=zip --output=keyframe-coach.zip HEAD:skills keyframe-coach
+```
+
+In **Plugins → Skills → Add → Upload from your computer**, select `keyframe-coach.zip`. Availability depends on your plan and workspace settings. Try asking “Use Keyframe Coach to review this walk cycle for foot sliding” with a clip attached.
+
+Uploading the skill does not connect ChatGPT to your local Blender. Without Blender access, the assistant can review supplied frames, plan motion and provide scripts to run locally. Share the audit output and rendered views for feedback.
+
+### Claude Code
 
 ```bash
 claude plugin install keyframe-coach --marketplace Guilherme-M-Mateus/keyframe-coach
@@ -84,15 +118,25 @@ The skill shows up as `/keyframe-coach`.
 
 To update to a new release: `claude plugin marketplace update keyframe-coach`, then start a new session.
 
+### Live Blender (optional)
+
+Install the [official connector](https://pypi.org/project/mcp-for-blender/) with `uvx mcp-for-blender install-addon`. In Blender, enable **Interface: MCP for Blender** under Preferences → Add-ons and click **Start MCP Server**.
+
+Register the server with your local client and restart the client.
+
+- Antigravity CLI users can check `agy mcp list` first. If the server is missing, run `agy mcp add blender uvx mcp-for-blender`. If it is disabled, run `agy mcp enable blender`.
+- Codex CLI uses `codex mcp add blender -- uvx mcp-for-blender`.
+- Claude Code uses `claude mcp add blender uvx mcp-for-blender`.
+
 ## Usage
 
-Invoke it directly:
+In Claude Code, invoke it directly:
 
 ```text
 /keyframe-coach Make a run cycle for the wolf rig, root motion, exported for Unreal.
 ```
 
-Or just ask; Claude loads it when the request fits:
+You can also ask in natural language in any supported client.
 
 ```text
 Animate a sword slash for my knight, snappy, for Unity.
@@ -145,11 +189,14 @@ Self-test: `blender -b --factory-startup --python-exit-code 1 --python tests/tes
 
 ```text
 keyframe-coach/
+├── .antigravity-plugin/
+│   └── plugin.json       # Antigravity CLI manifest
 ├── .claude-plugin/
 │   ├── plugin.json       # Plugin manifest
 │   └── marketplace.json  # Lets this repo install itself as a marketplace
 ├── skills/keyframe-coach/
 │   ├── SKILL.md          # Workflow, questions, connector and headless setup, audit usage
+│   ├── agents/openai.yaml # Codex and ChatGPT display metadata
 │   ├── references/
 │   │   ├── principles.md # The 12 principles for games, style dials, frame budgets
 │   │   ├── engines.md    # Export settings for Unity, Unreal, Godot, Roblox

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Keyframe Coach"
+  short_description: "Animate and audit Blender game animation cycles and poses"
+  default_prompt: "Use $keyframe-coach:keyframe-coach to plan and polish a looping walk for my Blender rig."
